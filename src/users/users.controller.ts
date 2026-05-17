@@ -1,36 +1,39 @@
 import { Controller, Get, Post, Body, Param, ParseIntPipe, Put, Delete } from '@nestjs/common';
- import { UsersService } from './users.service';
- import { CreateUserDto } from './dto/create-user.dto';
+import { UsersService } from './users.service';
+import { CreateUserDto } from './dto/create-user.dto';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { UseGuards } from '@nestjs/common';
 
- @Controller('users')
- export class UsersController {
-   constructor(private readonly usersService: UsersService) {}
+@Controller('users')
+export class UsersController {
+  constructor(private readonly usersService: UsersService) { }
 
-   @Post()
-   create(@Body() dto: CreateUserDto) {
-     return this.usersService.create(dto);
-   }
+  @Post()
+  create(@Body() dto: CreateUserDto) {
+    return this.usersService.create(dto);
+  }
 
-   @Get()
-   findAll() {
-     return this.usersService.findAll();
-   }
+  @Get()
+  findAll() {
+    return this.usersService.findAll();
+  }
 
-   @Get(':id')
-   findOne(@Param('id', ParseIntPipe) id: number) {
-     return this.usersService.findOne(id);
-   }
+  @UseGuards(JwtAuthGuard)
+  @Get(':id')
+  findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.usersService.findOne(id);
+  }
 
-   @Put(':id')
-   update(
-     @Param('id', ParseIntPipe) id: number,
-     @Body() dto: Partial<CreateUserDto>,
-   ) {
-     return this.usersService.update(id, dto);
-   }
+  @Put(':id')
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: Partial<CreateUserDto>,
+  ) {
+    return this.usersService.update(id, dto);
+  }
 
-   @Delete(':id')
-   remove(@Param('id', ParseIntPipe) id: number) {
-     return this.usersService.remove(id);
-   }
- }
+  @Delete(':id')
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return this.usersService.remove(id);
+  }
+}

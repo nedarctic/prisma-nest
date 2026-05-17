@@ -6,18 +6,18 @@ import {
 
 import { PrismaClient } from '../generated/prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class PrismaService
     extends PrismaClient
     implements OnModuleInit, OnModuleDestroy {
-    constructor() {
-        const adapter = new PrismaPg({
-            connectionString: process.env.DATABASE_URL!,
-        });
-
+    constructor(private configService: ConfigService) {
+        const connectionString = configService.get<string>('dbUrl');
         super({
-            adapter,
+            adapter: new PrismaPg({
+            connectionString
+        }),
         });
     }
 
